@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user wellness profile, undo-safe coin ledger, streak, and reminder settings. Strictly owner-only.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "ageGroup": { "type": "string", "enum": ["18-30", "31-45", "46-60", "60+"] },
+        "healthGoal": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "equippedHat": { "type": "string" },
+        "equippedOutfit": { "type": "string" },
+        "equippedBg": { "type": "string" },
+        "equippedBadge": { "type": "string" },
+        "unlockedItems": { "type": "array" },
+        "coinsEarned": { "type": "integer" },
+        "coinsSpent": { "type": "integer" },
+        "coins": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "lastActiveDate": { "type": "string" },
+        "healthScore": { "type": "integer" },
+        "medicineOn": { "type": "boolean" },
+        "language": { "type": "string", "enum": ["en", "hi", "hinglish"] },
+        "timezone": { "type": "string" },
+        "familyId": { "type": "string" },
+        "onboardingDone": { "type": "boolean" },
+        "remindersEnabled": { "type": "boolean" },
+        "waterIntervalHours": { "type": "integer" },
+        "medicineTimes": { "type": "array" },
+        "sleepTime": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "avatarId", "coinsEarned", "coinsSpent", "streak", "healthScore", "medicineOn", "language", "timezone", "onboardingDone", "createdAt", "updatedAt"]
+    },
+    "DailyLog": {
+      "title": "Daily Health Log",
+      "description": "Private daily tracking record for water, steps, sleep, medicine, and stretching.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "water": { "type": "integer" },
+        "steps": { "type": "integer" },
+        "sleepHours": { "type": "number" },
+        "medicineTaken": { "type": "boolean" },
+        "stretchMinutes": { "type": "integer" },
+        "missionsCompleted": { "type": "array" },
+        "points": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "water", "steps", "sleepHours", "medicineTaken", "stretchMinutes", "missionsCompleted", "points", "createdAt", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "Invite Code Lookup",
+      "description": "Maps an 8-character invite code (excluding 0/O/1/I) to its family group document ID. Get allowed, list denied.",
+      "type": "object",
+      "properties": {
+        "familyId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["familyId", "ownerId", "createdAt"]
+    },
+    "FamilyGroup": {
+      "title": "Family Group",
+      "description": "Family challenge group. Joining requires matching invite code verified via invites/{code}.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "lastJoinCode": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "weekChallengeTitle": { "type": "string" },
+        "weekChallengeTarget": { "type": "integer" },
+        "weekStartDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "inviteCode", "lastJoinCode", "ownerId", "memberUids", "weekChallengeTitle", "weekChallengeTarget", "weekStartDate", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "Family Leaderboard Entry",
+      "description": "Non-medical summary visible only to family members: name, avatarId, weeklyPoints (0..707), week, optional equippedHat.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "weeklyPoints": { "type": "integer" },
+        "week": { "type": "string" },
+        "equippedHat": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "avatarId", "weeklyPoints", "week", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private profile and coin ledger for each authenticated user."
+    },
+    "/users/{userId}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyLog" },
+      "description": "Owner-only daily mission logs keyed by yyyy-MM-dd."
+    },
+    "/invites/{code}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "8-char invite code lookup document (get allowed, list denied)."
+    },
+    "/families/{familyId}": {
+      "schema": { "$ref": "#/entities/FamilyGroup" },
+      "description": "Family challenge group with invite-gated member joining."
+    },
+    "/families/{familyId}/leaderboard/{memberUid}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Family-only non-medical leaderboard with weekly reset key."
+    }
+  }
+}

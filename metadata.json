@@ -1,0 +1,6 @@
+{
+  "name": "SehatSaathi",
+  "description": "Daily family health missions, streaks, health score tracking, leaderboard challenges, avatar rewards, and weekly progress reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
